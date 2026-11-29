@@ -32,6 +32,4 @@
   </picture>
 </a>
 
-Includes public and private work, shown only as aggregate counts. Commits cover GitHub's default-branch search index; pull requests include open, merged, and closed work. The calendar follows GitHub's contribution rules. Daily refreshes; separate timestamps show the age of each source. [Data and definitions](docs/telemetry.md).
-
 <sub>ANTIMEME SYSTEMWORKS // CREATIVE UTILITIES DIVISION<br>AM-GH-2026 // V1.0_BUILD</sub>
