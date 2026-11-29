@@ -2,10 +2,11 @@
   <img src="assets/banner.jpg" width="100%" alt="ANTIMEME SYSTEMWORKS. Creative Utilities Division. Nullpoint / Overstructure.">
 </p>
 
-Forensics engineer working across cybersecurity, encryption, and creative RLHF. Music theory and art theory inform the work.
+<p align="center">Forensics engineer working across cybersecurity, encryption, and creative RLHF. <br> Lifelong student of music theory and art theory. Engineering informed by art, art informed by engineering.
+</p>
 
 <p align="center">
-  <a href="https://x.com/varien"><img src="https://img.shields.io/badge/X-faf905?style=flat-square&amp;logo=x&amp;logoColor=16161a" alt="X" height="24"></a>
+  <a href="https://x.com/varien"><img src="https://img.shields.io/badge/X-6584f8?style=flat-square" alt="X" height="24"></a>
   <a href="https://huggingface.co/nikkikaelar"><img src="https://img.shields.io/badge/Hugging%20Face-faf905?style=flat-square&amp;logo=huggingface&amp;logoColor=16161a" alt="Hugging Face" height="24"></a>
   <a href="https://www.linkedin.com/in/nikkikaelar/"><img src="https://img.shields.io/badge/LinkedIn-6584f8?style=flat-square" alt="LinkedIn" height="24"></a>
   <a href="https://antimeme.io"><img src="https://img.shields.io/badge/ANTIMEME-faf905?style=flat-square" alt="ANTIMEME" height="24"></a>
