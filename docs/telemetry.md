@@ -1,41 +1,55 @@
 # Telemetry
 
-The profile panel uses GitHub's contribution calendar, including anonymized private contributions when the account's **Private contributions** setting is enabled. It does not need credentials for any private organization repository.
+The panel combines GitHub's public contribution calendar with authenticated commit and pull-request counts. Public and private work are combined; no private organization names, repository names, commit messages, PR titles, identifiers, or links are published.
 
 | METRIC | DEFINITION |
 |:--|:--|
-| Total contributions | Sum of the daily GitHub contribution counts from account creation through the current date. |
-| This year | Sum of daily counts from January 1 through the current date. |
+| Total contributions | Sum of daily GitHub contribution counts from account creation through the current date. Includes anonymized private contributions when the account's **Private contributions** setting is enabled. |
+| Total commits | GitHub Search API `total_count` for `author:outerheaven199X`, using the owner's authenticated account. Covers indexed commits on the default branches of accessible public and private repositories. Includes merge commits. |
+| Pull requests | GitHub Search API `total_count` for `is:pr author:outerheaven199X`, using the owner's authenticated account. Includes open, merged, and closed PRs across accessible public and private repositories. |
+| This year | Sum of daily contribution counts from January 1 through the current date. |
 | Current streak | Consecutive days with at least one contribution. A zero-count current day does not break yesterday's streak until that day ends. |
 | Longest streak | Longest consecutive run of days with contributions since account creation. |
-| Calendar | Active days across the trailing 365 dates, ending on the current date. Blue means at least one contribution; the SVG cell title and source data preserve the exact count. |
+| Calendar | Active days across the trailing 365 dates. Blue means at least one contribution; the SVG cell title and source data preserve the count. |
 
-The current date is calculated in `America/New_York`. Daily attribution comes directly from GitHub; this script does not reassign timestamps. The panel prints its update timestamp and coverage. All-time here means the period from this account's creation, not activity on earlier accounts.
+The current date uses `America/New_York`. Daily attribution comes from GitHub. The script queries each calendar year separately, removes grid-padding dates, and checks each year's sum against GitHub's reported total.
 
-The source is GitHub's GraphQL `User.contributionsCollection.contributionCalendar`. The generator requests each calendar year separately and deduplicates days by date, so the overlapping dates in calendar grid padding are not double-counted. It verifies that each year's daily sum matches GitHub's `totalContributions` before writing output. [Source data](../data/telemetry.json) contains dates and aggregate counts only, with no private repository names, titles, code, or links.
+Commit and PR counts are search-result totals, not a traversal of every Git branch or an independent SHA deduplication audit. Deleted, inaccessible, and unindexed activity is outside their coverage. Search indexing may lag. The contribution calendar uses different eligibility rules, so these metrics should not be added together or expected to reconcile exactly.
 
-## What is counted
+## Sources and privacy
 
-GitHub counts qualifying commits, pull requests, reviews, issues, and other supported contribution events. A contribution is not necessarily a commit. Commits must be attributed to an email associated with the account and reach the repository's default branch or qualifying `gh-pages` branch. Fork, branch, attribution, and GitHub visibility rules still apply. Activity that GitHub omits is also omitted here.
-
-Turning on private contribution visibility exposes daily totals, not repository details. The panel therefore includes eligible private organization work without publishing organization names or a breakdown by private repository. The public API does not reliably expose a complete private commit/PR breakdown, so those would be misleading metrics to display.
-
-References:
-
-- [GitHub profile contribution rules](https://docs.github.com/en/account-and-profile/reference/profile-contributions-reference)
+- [Contribution calendar data](../data/telemetry.json): daily totals, yearly totals, and the aggregate activity snapshot.
+- [Commit and PR snapshot](../data/activity-totals.json): two combined counts, collection timestamp, source label, and confirmation that private activity was included. No breakdown by private repository.
+- [GitHub's contribution rules](https://docs.github.com/en/account-and-profile/reference/profile-contributions-reference)
+- [GitHub commit search rules](https://docs.github.com/en/search-github/searching-on-github/searching-commits)
+- [GitHub Search API limits and incomplete results](https://docs.github.com/en/rest/search/search)
 - [Private contribution visibility](https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/manage-visibility-settings-for-private-contributions-and-achievements)
-- [GitHub GraphQL ContributionsCollection](https://docs.github.com/en/graphql/reference/objects#contributionscollection)
 
-## Updating
+The account's **Private contributions** setting exposes daily aggregate counts, not private repository details. Detailed private commit and PR counts require authenticated access. Those are collected by [the local publisher](../scripts/publish_activity_totals.py), using the owner's existing GitHub CLI login. The publisher checks the account identity, verifies that private activity is accessible, rejects incomplete search results, and refuses an unexpected decrease in either total. Private query counts are used only for validation and are not published.
 
-The `Update profile telemetry` workflow runs daily and can be dispatched manually from Actions. It uses the profile repository's automatic `GITHUB_TOKEN` to query public profile aggregates and commit the resulting SVG and JSON. No personal access token or private-repository credential is stored here.
+Only the two combined counts and timestamp are sent to the profile workflow. The local credential is never copied into GitHub Actions or a third-party service. The public workflow's automatic `GITHUB_TOKEN` remains limited to this profile repository.
 
-Failed requests, GraphQL errors, mismatched totals, and unexpectedly incomplete daily data stop the update. The last successful panel remains visible with its timestamp. GitHub can cache README images and delay scheduled Actions, so the panel is a daily snapshot rather than a live counter. GitHub may disable scheduled workflows after prolonged repository inactivity; a manual run or repository activity can restore them.
+## Refresh behavior
 
-To reproduce locally with an authenticated GitHub CLI:
+The `Update profile telemetry` workflow runs daily and on manual dispatch. It refreshes the calendar and streaks with the automatic repository token. It retains the last authenticated commit/PR snapshot unless the local publisher supplies a newer one. It never substitutes public-only counts for the authenticated totals.
+
+The local publisher runs on the owner's Windows PC at **05:15 America/New_York** and at sign-in. If the PC is unavailable, the commit/PR totals keep their previous values and timestamp. The public calendar workflow can continue independently. The panel prints separate timestamps for these two sources.
+
+Failed requests, incomplete search results, invalid inputs, regressing counters, and calendar-total mismatches stop the affected update. The previous successful panel remains visible. A real history rewrite or deletion can reduce counts; that needs inspection and a deliberate snapshot correction. GitHub may cache images or delay scheduled workflows. Scheduled Actions can also be disabled after prolonged repository inactivity.
+
+## Reproduce
+
+Collect a fresh aggregate snapshot locally, using the owner's authenticated GitHub CLI:
 
 ```sh
+python scripts/publish_activity_totals.py --collect-only data/activity-totals.json
 python scripts/update_telemetry.py
 ```
 
-Or set `GH_TOKEN` in the environment. The generator never writes or prints credentials.
+Collect and send a refresh request to the profile workflow:
+
+```sh
+python scripts/publish_activity_totals.py
+```
+
+The Windows installation is a standalone copy of the publisher; it does not depend on a development checkout. Updates to that script must also be installed locally. The scheduled task is named `ANTIMEME-GitHub-Profile-Telemetry` and can be disabled or removed in Windows Task Scheduler.

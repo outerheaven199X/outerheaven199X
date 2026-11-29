@@ -87,12 +87,46 @@ def metrics(data):
     return sum(days.values()), sum(v for d, v in days.items() if d.year == today.year), current, longest
 
 
+def activity_totals():
+    path = ROOT / 'data/activity-totals.json'
+    previous = json.loads(path.read_text(encoding='utf-8')) if path.exists() else None
+    supplied = [os.environ.get(name, '') for name in
+                ('ACTIVITY_TOTAL_COMMITS', 'ACTIVITY_TOTAL_PRS', 'ACTIVITY_UPDATED_AT')]
+    if any(supplied):
+        if not all(supplied) or any(not value.isdecimal() or len(value) > 12 for value in supplied[:2]):
+            raise ValueError('All aggregate inputs must be provided; counts must be nonnegative integers.')
+        data = {'schema_version': 1, 'total_commits': int(supplied[0]), 'total_pull_requests': int(supplied[1]),
+                'includes_private_activity': True, 'updated_at': supplied[2],
+                'source': 'Authenticated GitHub Search API; owner-attributed activity across accessible repositories'}
+    else:
+        data = previous
+    if data is None:
+        raise ValueError('No authenticated aggregate snapshot is available.')
+    allowed = {'schema_version', 'total_commits', 'total_pull_requests', 'includes_private_activity', 'updated_at', 'source'}
+    if set(data) != allowed or data['schema_version'] != 1 or data['includes_private_activity'] is not True:
+        raise ValueError('Invalid aggregate snapshot schema.')
+    for key in ('total_commits', 'total_pull_requests'):
+        if type(data[key]) is not int or data[key] < 0:
+            raise ValueError('Invalid aggregate count.')
+        if previous and data[key] < previous[key]:
+            raise ValueError('Aggregate count decreased; inspect access or history before replacing it.')
+    updated = datetime.fromisoformat(data['updated_at'])
+    if updated.utcoffset() is None or updated > datetime.now(timezone.utc) + timedelta(minutes=5):
+        raise ValueError('Invalid aggregate update timestamp.')
+    if previous and updated < datetime.fromisoformat(previous['updated_at']):
+        raise ValueError('An older aggregate snapshot cannot replace a newer one.')
+    return data
+
+
 def render(data, mobile=False):
     p = PALETTE
-    width, height = (600, 680) if mobile else (1200, 470)
+    width, height = (600, 860) if mobile else (1200, 682)
+    activity = data['activity_totals']
+    all_time, this_year, current, longest = metrics(data)
+    values = (all_time, activity['total_commits'], activity['total_pull_requests'], this_year, current, longest)
     svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-labelledby="title desc">',
            '<title id="title">VARIEN // GitHub telemetry</title>',
-           '<desc id="desc">Public and anonymized private contribution totals. ' + escape(str(dict(zip(['total', 'this_year', 'current_streak', 'longest_streak'], metrics(data))))) + '</desc>',
+           '<desc id="desc">Public and private work shown only as aggregate counts. ' + escape(str(dict(zip(['total_contributions', 'total_commits', 'pull_requests', 'this_year', 'current_streak', 'longest_streak'], values)))) + '</desc>',
            f'<rect width="{width}" height="{height}" fill="' + p['ground'] + '"/>']
 
     def rect(x, y, w, h, fill, stroke=None):
@@ -103,15 +137,16 @@ def render(data, mobile=False):
 
     text(28, 39, 'CONTRIBUTION REGISTER', 18, p['field'], 700)
     text(28 if mobile else 805, 65 if mobile else 39, 'PUBLIC + ANONYMIZED PRIVATE', 16, p['dim'])
-    values = metrics(data)
-    labels = ['TOTAL CONTRIBUTIONS', data['coverage_end'][:4] + ' CONTRIBUTIONS', 'CURRENT STREAK', 'LONGEST STREAK']
-    notes = ['SINCE ' + data['coverage_start'], 'JAN 01 TO ' + data['coverage_end'][5:], 'CONSECUTIVE DAYS', 'CONSECUTIVE DAYS']
+    labels = ['TOTAL CONTRIBUTIONS', 'TOTAL COMMITS', 'PULL REQUESTS',
+              data['coverage_end'][:4] + ' CONTRIBUTIONS', 'CURRENT STREAK', 'LONGEST STREAK']
+    notes = ['SINCE ' + data['coverage_start'], 'DEFAULT-BRANCH INDEX', 'OPEN + MERGED + CLOSED',
+             'JAN 01 TO ' + data['coverage_end'][5:], 'CONSECUTIVE DAYS', 'CONSECUTIVE DAYS']
     for index, (label, value, note) in enumerate(zip(labels, values, notes)):
-        x = 28 + (index % 2) * 280 if mobile else 28 + index * 290
-        y = 86 + (index // 2) * 158 if mobile else 66
+        x = 28 + (index % 2) * 280 if mobile else 28 + (index % 3) * 386
+        y = 86 + (index // 2) * 158 if mobile else 66 + (index // 3) * 158
         fill = p['field'] if index == 0 else p['panel']
         ink = p['ground'] if index == 0 else p['ink']
-        rect(x, y, 264 if mobile else 274, 142, fill, p['field'] if index == 0 else p['rule'])
+        rect(x, y, 264 if mobile else 372, 142, fill, p['field'] if index == 0 else p['rule'])
         text(x + 18, y + 31, label, 16, ink, 700)
         text(x + 18, y + 90, f'{value:,}', 49, ink, 800, 'Arial,Helvetica,sans-serif')
         text(x + 18, y + 121, note, 14, ink if index == 0 else p['dim'])
@@ -124,15 +159,16 @@ def render(data, mobile=False):
         day = first + timedelta(days=offset)
         count = days.get(day, 0)
         col, row = divmod((day - calendar_start).days, 7)
-        x, y = (28 + col * 10.2, 440 + row * 17) if mobile else (46 + col * 21, 259 + row * 17)
+        x, y = (28 + col * 10.2, 598 + row * 17) if mobile else (46 + col * 21, 420 + row * 17)
         color = p['structure'] if count > 0 else p['panel']
         svg.append(f'<rect x="{x}" y="{y}" width="{7 if mobile else 16}" height="13" fill="{color}"><title>{day}: {count} contributions</title></rect>')
         if day.day == 1:
-            text(x, 425 if mobile else 244, day.strftime('%b').upper(), 11 if mobile else 13, p['dim'])
-    text(28, 585 if mobile else 407, 'BLUE = ACTIVE DAY // TRAILING 365 DAYS', 15, p['dim'])
-    rect(28, 605 if mobile else 425, width - 56, 1, p['rule'])
-    text(28, 632 if mobile else 452, 'UPDATED ' + data['updated_at'][:16].replace('T', ' ') + ' UTC', 14, p['dim'])
-    text(28 if mobile else 768, 660 if mobile else 452, 'AM-GH-2026 // TELEMETRY', 16, p['structure'])
+            text(x, 583 if mobile else 405, day.strftime('%b').upper(), 11 if mobile else 13, p['dim'])
+    text(28, 746 if mobile else 568, 'BLUE = ACTIVE DAY // TRAILING 365 DAYS', 15, p['dim'])
+    rect(28, 764 if mobile else 586, width - 56, 1, p['rule'])
+    text(28, 791 if mobile else 613, 'CALENDAR: ' + data['updated_at'][:16].replace('T', ' ') + ' UTC', 14, p['dim'])
+    text(28, 815 if mobile else 637, 'COMMITS + PRS: ' + activity['updated_at'][:16].replace('T', ' ') + ' UTC', 14, p['dim'])
+    text(28 if mobile else 768, 843 if mobile else 665, 'AM-GH-2026 // TELEMETRY', 16, p['structure'])
     svg.append('</svg>')
     return '\n'.join(svg) + '\n'
 
@@ -142,14 +178,17 @@ def main():
     parser.add_argument('--date', type=date.fromisoformat, help='Fixed coverage date for reproducible checks')
     args = parser.parse_args()
     today = args.date or datetime.now(ZoneInfo('America/New_York')).date()
+    activity = activity_totals()
     data = fetch_data(today)
+    data['activity_totals'] = activity
     svg = render(data)
     for relative, content in [('assets/telemetry.svg', svg), ('assets/telemetry-mobile.svg', render(data, mobile=True)),
-                              ('data/telemetry.json', json.dumps(data, indent=2) + '\n')]:
+                              ('data/telemetry.json', json.dumps(data, indent=2) + '\n'),
+                              ('data/activity-totals.json', json.dumps(activity, indent=2) + '\n')]:
         path = ROOT / relative
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding='utf-8')
-    print(json.dumps({'coverage_end': data['coverage_end'], 'metrics': metrics(data), 'years': data['years']}))
+    print(json.dumps({'coverage_end': data['coverage_end'], 'metrics': metrics(data), 'activity_totals': activity}))
 
 
 if __name__ == '__main__':

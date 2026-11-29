@@ -12,18 +12,18 @@ Forensics engineer working across cybersecurity, encryption, and creative RLHF. 
 |:--|:--|:--|
 | **The Chiral Library** | Public repository forthcoming. | COMING SOON |
 | **Linux Anything** | Public repository forthcoming. | COMING SOON |
-| [**Grok the Block**](https://github.com/outerheaven199X/groktheblock) | Local market forensics: token and wallet analysis, cross-market anomaly investigation, and evidence trails. | RESEARCH PREVIEW |
-| [**Vanadiel Unlocked**](https://github.com/outerheaven199X/vanadielunlocked) | Windows installer and troubleshooting tools for a solo Final Fantasy XI server built on LandSandBoat. | PUBLIC REPOSITORY |
+| [**Grok the Block**](https://github.com/outerheaven199X/groktheblock) | Collects market data and watches for unusual moves across bonds, forex, crypto, and collectibles. Experimental CS2 skin coverage; Pokémon cards planned. Monitoring runs locally when started. | RESEARCH PREVIEW |
+| [**Vanadiel Unlocked**](https://github.com/outerheaven199X/vanadielunlocked) | Final Fantasy XI as a solo open-world JRPG, with adjustable difficulty, Trust companions, Jobs, and custom rules. | PUBLIC REPOSITORY |
 
 ## 02 // GITHUB TELEMETRY
 
 <a href="https://github.com/outerheaven199X?tab=overview">
   <picture>
     <source media="(max-width: 600px)" srcset="assets/telemetry-mobile.svg">
-    <img src="assets/telemetry.svg" width="100%" alt="GitHub contribution totals, current streak, longest streak, and activity calendar. Includes public activity and anonymized private contributions.">
+    <img src="assets/telemetry.svg" width="100%" alt="GitHub contributions, total commits, pull requests, streaks, and activity calendar. Includes public and private work, shown only as aggregate counts.">
   </picture>
 </a>
 
-Includes public activity and anonymized private contributions, including eligible work in organization repositories. Counts follow GitHub's contribution rules; they are not a count of every commit on every branch. Updated daily. [Data and definitions](docs/telemetry.md).
+Includes public and private work, shown only as aggregate counts. Commits cover GitHub's default-branch search index; pull requests include open, merged, and closed work. The calendar follows GitHub's contribution rules. Daily refreshes; separate timestamps show the age of each source. [Data and definitions](docs/telemetry.md).
 
 <sub>ANTIMEME SYSTEMWORKS // CREATIVE UTILITIES DIVISION<br>AM-GH-2026 // V1.0_BUILD</sub>
