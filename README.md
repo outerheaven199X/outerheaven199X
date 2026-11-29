@@ -1,19 +1,16 @@
 <p align="center">
-  <img src="assets/banner.svg" width="100%" alt="VARIEN // NIKKI KAELAR. ANTIMEME SYSTEMWORKS. Forensics, cybersecurity, encryption, creative RLHF, music theory and art theory.">
+  <img src="assets/banner.jpg" width="100%" alt="ANTIMEME SYSTEMWORKS. Creative Utilities Division. Nullpoint / Overstructure.">
 </p>
 
 Forensics engineer working across cybersecurity, encryption, and creative RLHF. Music theory and art theory inform the work.
 
 <p align="center">
-  <a href="https://x.com/varien"><img src="https://img.shields.io/badge/X-%40VARIEN-faf905?style=for-the-badge&amp;labelColor=16161a&amp;logo=x&amp;logoColor=ffffff" alt="X: @VARIEN" height="28"></a>
-  <a href="https://huggingface.co/nikkikaelar"><img src="https://img.shields.io/badge/HUGGING%20FACE-NIKKIKAELAR-faf905?style=for-the-badge&amp;labelColor=16161a&amp;logo=huggingface&amp;logoColor=ffffff" alt="HUGGING FACE: NIKKIKAELAR" height="28"></a>
-  <a href="https://www.linkedin.com/in/nikkikaelar/"><img src="https://img.shields.io/badge/LINKEDIN-NIKKI%20KAELAR-6584f8?style=for-the-badge&amp;labelColor=16161a" alt="LINKEDIN: NIKKI KAELAR" height="28"></a>
-</p>
-
-<p align="center">
-  <a href="https://antimeme.io"><img src="https://img.shields.io/badge/ANTIMEME-ANTIMEME.IO-faf905?style=for-the-badge&amp;labelColor=16161a" alt="ANTIMEME: ANTIMEME.IO" height="28"></a>
-  <a href="https://concept.country"><img src="https://img.shields.io/badge/CONCEPT-CONCEPT.COUNTRY-6584f8?style=for-the-badge&amp;labelColor=16161a" alt="CONCEPT: CONCEPT.COUNTRY" height="28"></a>
-  <a href="https://pirateface.co/varien"><img src="https://img.shields.io/badge/PIRATEFACE-VARIEN-faf905?style=for-the-badge&amp;labelColor=16161a" alt="PIRATEFACE: VARIEN" height="28"></a>
+  <a href="https://x.com/varien"><img src="https://img.shields.io/badge/X-faf905?style=flat-square&amp;logo=x&amp;logoColor=16161a" alt="X" height="24"></a>
+  <a href="https://huggingface.co/nikkikaelar"><img src="https://img.shields.io/badge/Hugging%20Face-faf905?style=flat-square&amp;logo=huggingface&amp;logoColor=16161a" alt="Hugging Face" height="24"></a>
+  <a href="https://www.linkedin.com/in/nikkikaelar/"><img src="https://img.shields.io/badge/LinkedIn-6584f8?style=flat-square" alt="LinkedIn" height="24"></a>
+  <a href="https://antimeme.io"><img src="https://img.shields.io/badge/ANTIMEME-faf905?style=flat-square" alt="ANTIMEME" height="24"></a>
+  <a href="https://concept.country"><img src="https://img.shields.io/badge/Concept%20Country-6584f8?style=flat-square" alt="Concept Country" height="24"></a>
+  <a href="https://pirateface.co/varien"><img src="https://img.shields.io/badge/Pirateface-faf905?style=flat-square" alt="Pirateface" height="24"></a>
 </p>
 
 ## 01 // SELECTED PROJECTS
