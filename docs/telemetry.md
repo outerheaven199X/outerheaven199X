@@ -7,9 +7,6 @@ The panel combines GitHub's public contribution calendar with authenticated comm
 | Total contributions | Sum of daily GitHub contribution counts from account creation through the current date. Includes anonymized private contributions when the account's **Private contributions** setting is enabled. |
 | Total commits | GitHub Search API `total_count` for `author:outerheaven199X`, using the owner's authenticated account. Covers indexed commits on the default branches of accessible public and private repositories. Includes merge commits. |
 | Pull requests | GitHub Search API `total_count` for `is:pr author:outerheaven199X`, using the owner's authenticated account. Includes open, merged, and closed PRs across accessible public and private repositories. |
-| This year | Sum of daily contribution counts from January 1 through the current date. |
-| Current streak | Consecutive days with at least one contribution. A zero-count current day does not break yesterday's streak until that day ends. |
-| Longest streak | Longest consecutive run of days with contributions since account creation. |
 | Calendar | Active days across the trailing 365 dates. Blue means at least one contribution; the SVG cell title and source data preserve the count. |
 
 The current date uses `America/New_York`. Daily attribution comes from GitHub. The script queries each calendar year separately, removes grid-padding dates, and checks each year's sum against GitHub's reported total.
@@ -31,7 +28,7 @@ Only the two combined counts and timestamp are sent to the profile workflow. The
 
 ## Refresh behavior
 
-The `Update profile telemetry` workflow runs daily and on manual dispatch. It refreshes the calendar and streaks with the automatic repository token. It retains the last authenticated commit/PR snapshot unless the local publisher supplies a newer one. It never substitutes public-only counts for the authenticated totals.
+The `Update profile telemetry` workflow runs daily and on manual dispatch. It refreshes the calendar and lifetime contribution total with the automatic repository token. It retains the last authenticated commit/PR snapshot unless the local publisher supplies a newer one. It never substitutes public-only counts for the authenticated totals.
 
 The local publisher runs on the owner's Windows PC at **05:15 America/New_York** and at sign-in. If the PC is unavailable, the commit/PR totals keep their previous values and timestamp. The public calendar workflow can continue independently. The panel prints separate timestamps for these two sources.
 

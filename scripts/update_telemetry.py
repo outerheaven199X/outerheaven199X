@@ -120,13 +120,13 @@ def activity_totals():
 
 def render(data, mobile=False):
     p = PALETTE
-    width, height = (600, 860) if mobile else (1200, 682)
+    width, height = (600, 702) if mobile else (1200, 524)
     activity = data['activity_totals']
-    all_time, this_year, current, longest = metrics(data)
-    values = (all_time, activity['total_commits'], activity['total_pull_requests'], this_year, current, longest)
+    all_time = sum(day['count'] for day in data['days'])
+    values = (all_time, activity['total_commits'], activity['total_pull_requests'])
     svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-labelledby="title desc">',
            '<title id="title">VARIEN // GitHub telemetry</title>',
-           '<desc id="desc">Public and private work shown only as aggregate counts. ' + escape(str(dict(zip(['total_contributions', 'total_commits', 'pull_requests', 'this_year', 'current_streak', 'longest_streak'], values)))) + '</desc>',
+           '<desc id="desc">Public and private work shown only as aggregate counts. ' + escape(str(dict(zip(['total_contributions', 'total_commits', 'pull_requests'], values)))) + '</desc>',
            f'<rect width="{width}" height="{height}" fill="' + p['ground'] + '"/>']
 
     def rect(x, y, w, h, fill, stroke=None):
@@ -137,16 +137,15 @@ def render(data, mobile=False):
 
     text(28, 39, 'CONTRIBUTION REGISTER', 18, p['field'], 700)
     text(28 if mobile else 805, 65 if mobile else 39, 'PUBLIC + ANONYMIZED PRIVATE', 16, p['dim'])
-    labels = ['TOTAL CONTRIBUTIONS', 'TOTAL COMMITS', 'PULL REQUESTS',
-              data['coverage_end'][:4] + ' CONTRIBUTIONS', 'CURRENT STREAK', 'LONGEST STREAK']
-    notes = ['SINCE ' + data['coverage_start'], 'DEFAULT-BRANCH INDEX', 'OPEN + MERGED + CLOSED',
-             'JAN 01 TO ' + data['coverage_end'][5:], 'CONSECUTIVE DAYS', 'CONSECUTIVE DAYS']
+    labels = ['TOTAL CONTRIBUTIONS', 'TOTAL COMMITS', 'PULL REQUESTS']
+    notes = ['SINCE ' + data['coverage_start'], 'DEFAULT-BRANCH INDEX', 'OPEN + MERGED + CLOSED']
     for index, (label, value, note) in enumerate(zip(labels, values, notes)):
-        x = 28 + (index % 2) * 280 if mobile else 28 + (index % 3) * 386
-        y = 86 + (index // 2) * 158 if mobile else 66 + (index // 3) * 158
+        x = 28 + max(0, index - 1) * 280 if mobile else 28 + index * 386
+        y = (86 if index == 0 else 244) if mobile else 66
+        card_width = (544 if index == 0 else 264) if mobile else 372
         fill = p['field'] if index == 0 else p['panel']
         ink = p['ground'] if index == 0 else p['ink']
-        rect(x, y, 264 if mobile else 372, 142, fill, p['field'] if index == 0 else p['rule'])
+        rect(x, y, card_width, 142, fill, p['field'] if index == 0 else p['rule'])
         text(x + 18, y + 31, label, 16, ink, 700)
         text(x + 18, y + 90, f'{value:,}', 49, ink, 800, 'Arial,Helvetica,sans-serif')
         text(x + 18, y + 121, note, 14, ink if index == 0 else p['dim'])
@@ -159,16 +158,16 @@ def render(data, mobile=False):
         day = first + timedelta(days=offset)
         count = days.get(day, 0)
         col, row = divmod((day - calendar_start).days, 7)
-        x, y = (28 + col * 10.2, 598 + row * 17) if mobile else (46 + col * 21, 420 + row * 17)
+        x, y = (28 + col * 10.2, 440 + row * 17) if mobile else (46 + col * 21, 262 + row * 17)
         color = p['structure'] if count > 0 else p['panel']
         svg.append(f'<rect x="{x}" y="{y}" width="{7 if mobile else 16}" height="13" fill="{color}"><title>{day}: {count} contributions</title></rect>')
         if day.day == 1:
-            text(x, 583 if mobile else 405, day.strftime('%b').upper(), 11 if mobile else 13, p['dim'])
-    text(28, 746 if mobile else 568, 'BLUE = ACTIVE DAY // TRAILING 365 DAYS', 15, p['dim'])
-    rect(28, 764 if mobile else 586, width - 56, 1, p['rule'])
-    text(28, 791 if mobile else 613, 'CALENDAR: ' + data['updated_at'][:16].replace('T', ' ') + ' UTC', 14, p['dim'])
-    text(28, 815 if mobile else 637, 'COMMITS + PRS: ' + activity['updated_at'][:16].replace('T', ' ') + ' UTC', 14, p['dim'])
-    text(28 if mobile else 768, 843 if mobile else 665, 'AM-GH-2026 // TELEMETRY', 16, p['structure'])
+            text(x, 425 if mobile else 247, day.strftime('%b').upper(), 11 if mobile else 13, p['dim'])
+    text(28, 588 if mobile else 410, 'BLUE = ACTIVE DAY // TRAILING 365 DAYS', 15, p['dim'])
+    rect(28, 606 if mobile else 428, width - 56, 1, p['rule'])
+    text(28, 633 if mobile else 455, 'CALENDAR: ' + data['updated_at'][:16].replace('T', ' ') + ' UTC', 14, p['dim'])
+    text(28, 657 if mobile else 479, 'COMMITS + PRS: ' + activity['updated_at'][:16].replace('T', ' ') + ' UTC', 14, p['dim'])
+    text(28 if mobile else 768, 685 if mobile else 507, 'AM-GH-2026 // TELEMETRY', 16, p['structure'])
     svg.append('</svg>')
     return '\n'.join(svg) + '\n'
 

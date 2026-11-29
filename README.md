@@ -27,8 +27,8 @@
 
 <a href="https://github.com/outerheaven199X?tab=overview">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/telemetry-mobile.svg">
-    <img src="assets/telemetry.svg" width="100%" alt="GitHub contributions, total commits, pull requests, streaks, and activity calendar. Includes public and private work, shown only as aggregate counts.">
+    <source media="(max-width: 600px)" srcset="assets/telemetry-mobile.svg?v=2">
+    <img src="assets/telemetry.svg?v=2" width="100%" alt="Lifetime GitHub contributions, total commits, pull requests, and activity calendar. Includes public and private work, shown only as aggregate counts.">
   </picture>
 </a>
 
